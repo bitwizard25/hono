@@ -171,13 +171,23 @@ describe('styleObjectForEach', () => {
       ${'strokeMiterlimit'}
       ${'strokeOpacity'}
       ${'strokeWidth'}
+      ${'WebkitLineClamp'}
+      ${'WebkitFlexGrow'}
+      ${'WebkitColumnCount'}
+      ${'MozColumnCount'}
+      ${'msFlexGrow'}
+      ${'-webkit-line-clamp'}
+      ${'-ms-flex-grow'}
+      ${'--columns'}
+      ${'--myVar'}
     `('$property', ({ property }) => {
       const fn = vi.fn()
       styleObjectForEach({ [property]: 1 }, fn)
-      expect(fn).toBeCalledWith(
-        property.replace(/[A-Z]/g, (m: string) => `-${m.toLowerCase()}`),
-        '1'
-      )
+      const expectedKey =
+        property[0] === '-' || !/[A-Z]/.test(property)
+          ? property
+          : property.replace(/[A-Z]/g, (m: string) => `-${m.toLowerCase()}`)
+      expect(fn).toBeCalledWith(expectedKey, '1')
     })
   })
   describe('Should output with px suffix, when a number type is passed', () => {
@@ -208,6 +218,11 @@ describe('styleObjectForEach', () => {
       ${'gridGap'}
       ${'gridRowGap'}
       ${'gridColumnGap'}
+      ${'WebkitBorderRadius'}
+      ${'WebkitColumnGap'}
+      ${'WebkitFlexBasis'}
+      ${'WebkitTextStrokeWidth'}
+      ${'WebkitMaskSize'}
     `('$property', ({ property }) => {
       const fn = vi.fn()
       styleObjectForEach({ [property]: 1 }, fn)

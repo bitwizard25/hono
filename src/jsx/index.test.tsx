@@ -623,9 +623,26 @@ describe('render to string', () => {
       const template = <h1 style='color:red;font-size:small'>Hello</h1>
       expect(template.toString()).toBe('<h1 style="color:red;font-size:small">Hello</h1>')
     })
-    it('should render variable without any name conversion', () => {
-      const template = <h1 style={{ '--myVar': 1 }}>Hello</h1>
-      expect(template.toString()).toBe('<h1 style="--myVar:1px">Hello</h1>')
+    it('should render variable without any name conversion or px suffix', () => {
+      const template = <h1 style={{ '--myVar': 1, '--columns': 3 }}>Hello</h1>
+      expect(template.toString()).toBe('<h1 style="--myVar:1;--columns:3">Hello</h1>')
+    })
+    it('should not append px to vendor-prefixed unitless properties', () => {
+      const template = (
+        <div
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          x
+        </div>
+      )
+      expect(template.toString()).toBe(
+        '<div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">x</div>'
+      )
     })
 
     describe('CSS injection prevention', () => {

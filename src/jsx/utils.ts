@@ -166,6 +166,9 @@ const hasUnsafeStyleValue = (value: string): boolean => {
   return quote !== 0 || blockStack.length !== 0
 }
 
+const UNITLESS_PROPERTY_REGEX =
+  /^(?:(?:-(?:webkit|moz|ms)|ms)-)?(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/
+
 export const styleObjectForEach = (
   style: Record<string, unknown>,
   fn: (key: string, value: string | null) => void
@@ -184,11 +187,7 @@ export const styleObjectForEach = (
     }
     let value: string
     if (typeof v === 'number') {
-      value = !key.match(
-        /^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty$/
-      )
-        ? `${v}px`
-        : `${v}`
+      value = key.startsWith('--') || UNITLESS_PROPERTY_REGEX.test(key) ? `${v}` : `${v}px`
     } else if (typeof v === 'string') {
       if (hasUnsafeStyleValue(v)) {
         continue
